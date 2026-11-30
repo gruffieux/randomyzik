@@ -56,16 +56,11 @@ public class MediaDAO extends DAOBase {
         }
 
         query += " ORDER BY `album_key`, `track_sort`, `artist`;";
-        String[] arr = null;
-
-        switch (args.size()) {
-            case 1:
-                arr = new String[] {args.get(0)};
-                break;
-            case 2:
-                arr = new String[] {args.get(0), args.get(1)};
-                break;
-        }
+        String[] arr = switch (args.size()) {
+            case 1 -> new String[]{args.get(0)};
+            case 2 -> new String[]{args.get(0), args.get(1)};
+            default -> null;
+        };
 
         return (SQLiteCursor) this.db.rawQuery(query, arr);
     }
@@ -164,7 +159,7 @@ public class MediaDAO extends DAOBase {
     }
 
     @Override
-    public void close() throws Exception {
+    public void close() {
         if (db != null && db.isOpen()) {
             db.close();
         }
