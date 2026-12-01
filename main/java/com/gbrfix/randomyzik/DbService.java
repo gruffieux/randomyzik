@@ -76,9 +76,6 @@ public class DbService implements Observer<WorkInfo> {
                             if (test) {
                                 dbName = "test-" + dbName;
                             }
-                            /*if (!catalog.equals("0") && !catalog.equals(value)) {
-                                continue;
-                            }*/
                             catTotal++;
                             if (test && catTotal > TEST_MAX_CATALOGS) {
                                 catTotal = TEST_MAX_CATALOGS;

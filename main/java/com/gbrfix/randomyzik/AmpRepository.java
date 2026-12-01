@@ -17,7 +17,7 @@ import java.util.Map;
 abstract class AmpRepository {
     public final static int MAX_ELEMENTS_PER_REQUEST = 5000;
 
-    private static String byteToHex(byte byteData[]) {
+    private static String byteToHex(byte[] byteData) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < byteData.length; i++) {
             sb.append(Integer.toString((byteData[i] & 0xff) + 0x100, 16).substring(1));

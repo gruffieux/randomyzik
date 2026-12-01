@@ -99,29 +99,32 @@ public class DatabaseHandler extends SQLiteOpenHelper {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? MediaStore.Audio.Media.ALBUM_ID : MediaStore.Audio.Media.ALBUM_KEY // ALBUM_KEY depracated in api 30
             }, null, null, null);
 
-        while (cursor.moveToNext()) {
-            int mediaId = cursor.getInt(0);
-            String path = cursor.getString(1);
-            ContentValues values = new ContentValues();
-            if (trackNb) {
-                values.put("track_nb", cursor.getString(2));
+        if (cursor != null) {
+            while (cursor.moveToNext()) {
+                int mediaId = cursor.getInt(0);
+                String path = cursor.getString(1);
+                ContentValues values = new ContentValues();
+                if (trackNb) {
+                    values.put("track_nb", cursor.getString(2));
+                }
+                if (title) {
+                    values.put("title", cursor.getString(3));
+                }
+                if (album) {
+                    values.put("album", cursor.getString(4));
+                }
+                if (artist) {
+                    values.put("artist", cursor.getString(5));
+                }
+                if (DAOBase.VERSION > 7) {
+                    values.put("album_key", cursor.getString(6));
+                    db.update("medias", values, "`media_id`=?", new String[] {String.valueOf(mediaId)});
+                } else {
+                    values.put("media_id", mediaId);
+                    db.update("medias", values, "`path`=?", new String[]{path}); // Rétro-compatibilité
+                }
             }
-            if (title) {
-                values.put("title", cursor.getString(3));
-            }
-            if (album) {
-                values.put("album", cursor.getString(4));
-            }
-            if (artist) {
-                values.put("artist", cursor.getString(5));
-            }
-            if (DAOBase.VERSION > 7) {
-                values.put("album_key", cursor.getString(6));
-                db.update("medias", values, "`media_id`=?", new String[] {String.valueOf(mediaId)});
-            } else {
-                values.put("media_id", mediaId);
-                db.update("medias", values, "`path`=?", new String[]{path}); // Rétro-compatibilité
-            }
+            cursor.close();
         }
     }
 

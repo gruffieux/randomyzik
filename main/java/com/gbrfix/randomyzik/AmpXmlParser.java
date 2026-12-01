@@ -20,31 +20,27 @@ public class AmpXmlParser {
     private static final String ns = null;
 
     public Map<String, String> parseCatalogs(InputStream in) throws XmlPullParserException, IOException {
-        try {
+        try (in) {
             XmlPullParser parser = Xml.newPullParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
             parser.setInput(new BufferedInputStream(in), null);
             parser.nextTag();
             return readCatalogs(parser);
-        } finally {
-            in.close();
         }
     }
 
     public List<Media> parseSongs(InputStream in) throws XmlPullParserException, IOException {
-        try {
+        try (in) {
             XmlPullParser parser = Xml.newPullParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
             parser.setInput(new BufferedInputStream(in), null);
             parser.nextTag();
             return readSongs(parser);
-        } finally {
-            in.close();
         }
     }
 
     public Bundle parseStatus(InputStream in) throws XmlPullParserException, IOException {
-        try {
+        try (in) {
             XmlPullParser parser = Xml.newPullParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
             parser.setInput(new BufferedInputStream(in), null);
@@ -53,20 +49,16 @@ public class AmpXmlParser {
             parser.nextTag();
             parser.nextTag();
             return readStatus(parser);
-        } finally {
-            in.close();
         }
     }
 
     public Bundle parseUser(InputStream in) throws XmlPullParserException, IOException {
-        try {
+        try (in) {
             XmlPullParser parser = Xml.newPullParser();
             parser.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
             parser.setInput(new BufferedInputStream(in), null);
             parser.nextTag();
             return readUser(parser);
-        } finally {
-            in.close();
         }
     }
 
