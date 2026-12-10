@@ -25,27 +25,10 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+
+        EdgeToEdge.enable(this);
         setContentView(R.layout.settings_activity);
-
-        View mainView = findViewById(R.id.mainView);
-        View settingsContainer = findViewById(R.id.settings);
-
-        // Handle insets to display correctly on Android 15+
-        ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-
-            // Settings list padding
-            settingsContainer.setPadding(
-                    systemBars.left,
-                    systemBars.top,
-                    systemBars.right,
-                    systemBars.bottom
-            );
-
-            return insets;
-        });
 
 
         if (savedInstanceState == null) {

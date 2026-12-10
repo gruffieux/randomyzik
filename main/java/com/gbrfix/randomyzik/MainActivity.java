@@ -35,7 +35,9 @@ import android.support.v4.media.session.PlaybackStateCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -45,6 +47,7 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
+import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -322,31 +325,38 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+
+        EdgeToEdge.enable(this);
         setContentView(R.layout.main_activity);
 
         View mainView = findViewById(R.id.mainView);
         RecyclerView listView = findViewById(R.id.playlist);
         View navBack = findViewById(R.id.navBack);
-        View infoMsg = findViewById(R.id.infoMsg);
+
+        // Hide and show system bar
+        Window window = getWindow();
+        WindowInsetsControllerCompat windowInsetsController =
+                WindowCompat.getInsetsController(window, window.getDecorView());
+        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+        windowInsetsController.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        );
 
         // Handle insets to display correctly on Android 15+
         ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
 
             // Playlist padding
-            listView.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            ConstraintLayout.LayoutParams listParams = (ConstraintLayout.LayoutParams) listView.getLayoutParams();
+            listParams.topMargin = systemBars.top;
+            listView.setLayoutParams(listParams);
+            //listView.setPadding(0, systemBars.top, 0, 0);
 
-            // Top floating navigation button
+            // Floating navigation button
             ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
             navParams.topMargin = systemBars.top;
             navBack.setLayoutParams(navParams);
-
-            // Bottom info bar
-            ConstraintLayout.LayoutParams infoParams = (ConstraintLayout.LayoutParams) infoMsg.getLayoutParams();
-            infoParams.bottomMargin = systemBars.bottom;
-            infoMsg.setLayoutParams(infoParams);
 
             return insets;
         });
