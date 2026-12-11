@@ -358,7 +358,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                 // Floating navigation button
                 ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
                 navParams.topMargin = systemBars.top + 24;
-                navParams.rightMargin = systemBars.right + 24;
+                navParams.rightMargin = 24;
                 navBack.setLayoutParams(navParams);
 
                 return insets;
