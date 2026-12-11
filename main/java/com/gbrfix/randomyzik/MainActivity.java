@@ -334,32 +334,36 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         RecyclerView listView = findViewById(R.id.playlist);
         View navBack = findViewById(R.id.navBack);
 
-        // Hide and show system bar
-        Window window = getWindow();
-        WindowInsetsControllerCompat windowInsetsController =
-                WindowCompat.getInsetsController(window, window.getDecorView());
-        windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
-        windowInsetsController.setSystemBarsBehavior(
-                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        );
+        // Edge to edge compatibility
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // Android 11+
+            // Hide and show system bar
+            Window window = getWindow();
+            WindowInsetsControllerCompat windowInsetsController =
+                    WindowCompat.getInsetsController(window, window.getDecorView());
+            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
+            windowInsetsController.setSystemBarsBehavior(
+                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            );
 
-        // Handle insets to display correctly on Android 15+
-        ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            // Handle insets
+            ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
 
-            // Playlist padding
-            ConstraintLayout.LayoutParams listParams = (ConstraintLayout.LayoutParams) listView.getLayoutParams();
-            listParams.topMargin = systemBars.top;
-            listView.setLayoutParams(listParams);
-            //listView.setPadding(0, systemBars.top, 0, 0);
+                // Playlist
+                ConstraintLayout.LayoutParams listParams = (ConstraintLayout.LayoutParams) listView.getLayoutParams();
+                listParams.topMargin = systemBars.top;
+                listView.setLayoutParams(listParams);
+                //listView.setPadding(0, systemBars.top, 0, 0);
 
-            // Floating navigation button
-            ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
-            navParams.topMargin = systemBars.top;
-            navBack.setLayoutParams(navParams);
+                // Floating navigation button
+                ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
+                navParams.topMargin = systemBars.top + 24;
+                navParams.rightMargin = systemBars.right + 24;
+                navBack.setLayoutParams(navParams);
 
-            return insets;
-        });
+                return insets;
+            });
+        }
 
         // Cursor adapter pour la listeView
         TrackCursorAdapter adapter = new TrackCursorAdapter(this, currentTrack);
