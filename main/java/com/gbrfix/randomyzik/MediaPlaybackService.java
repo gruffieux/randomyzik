@@ -830,6 +830,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                             loadMediaThumbnail(ampSession.get_art_url(media.getMediaId()));
                             ampSession.localplay_add(media.getMediaId());
                             ampSession.localplay_play();
+                            keepAwake();
                         } catch (Exception e) {
                             Bundle args = new Bundle();
                             args.putString("message", e.getMessage());
@@ -839,7 +840,6 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                         ampSession.getHandler().post(() -> {
                             session.setActive(true);
                             progress.start(duration, MediaPlaybackService.this);
-                            keepAwake();
 
                             // Send session event
                             Bundle bundle = new Bundle();
@@ -869,6 +869,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                             }
                             ampSession.checkAction("pause", mediaFromMetadata());
                             ampSession.localplay_play();
+                            keepAwake();
                         } catch (Exception e) {
                             Bundle args = new Bundle();
                             args.putString("message", e.getMessage());
@@ -877,7 +878,6 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                         }
                         ampSession.getHandler().post(() -> {
                             progress.resume();
-                            keepAwake();
                             stateBuilder.setState(PlaybackStateCompat.STATE_PLAYING, position, 1.0f);
                             session.setPlaybackState(stateBuilder.build());
                             showNotification();
@@ -912,10 +912,11 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                     args.putString("message", e.getMessage());
                     session.sendSessionEvent("onError", args);
                     return;
+                } finally {
+                    letSleep();
                 }
                 ampSession.getHandler().post(() -> {
                     progress.suspend();
-                    letSleep();
                     int position = (int)session.getController().getPlaybackState().getPosition();
                     stateBuilder.setState(PlaybackStateCompat.STATE_PAUSED, position, 0);
                     session.setPlaybackState(stateBuilder.build());
