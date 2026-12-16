@@ -396,13 +396,11 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
         manager.abandonAudioFocus(this);
     }
 
-    private void keepAwake() {
-        if (wakeLock != null && wakeLock.isHeld()) {
-            return; // Avoid multiple wake lock
-        }
+    private void keepAwake(long timeout) {
+        letSleep();
         PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Randomyzik::AmpWakelock");
-        wakeLock.acquire();
+        wakeLock.acquire(timeout + 5000);
     }
 
     private void letSleep() {
@@ -830,7 +828,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                             loadMediaThumbnail(ampSession.get_art_url(media.getMediaId()));
                             ampSession.localplay_add(media.getMediaId());
                             ampSession.localplay_play();
-                            keepAwake();
+                            keepAwake(duration);
                         } catch (Exception e) {
                             Bundle args = new Bundle();
                             args.putString("message", e.getMessage());
@@ -867,9 +865,10 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                             if (!ampSession.hasValidAuth()) {
                                 ampSession.connect();
                             }
-                            ampSession.checkAction("pause", mediaFromMetadata());
+                            Media media = mediaFromMetadata();
+                            ampSession.checkAction("pause", media);
                             ampSession.localplay_play();
-                            keepAwake();
+                            keepAwake(media.getDuration() - position);
                         } catch (Exception e) {
                             Bundle args = new Bundle();
                             args.putString("message", e.getMessage());
