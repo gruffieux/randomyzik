@@ -347,13 +347,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
             // Handle insets
             ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 
                 // Playlist
-                ConstraintLayout.LayoutParams listParams = (ConstraintLayout.LayoutParams) listView.getLayoutParams();
-                listParams.topMargin = systemBars.top;
-                listView.setLayoutParams(listParams);
-                //listView.setPadding(0, systemBars.top, 0, 0);
+                listView.setPadding(0, systemBars.top, 0, 0);
 
                 // Floating navigation button
                 ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
@@ -361,7 +358,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                 navParams.rightMargin = 24;
                 navBack.setLayoutParams(navParams);
 
-                return insets;
+                return WindowInsetsCompat.CONSUMED;
             });
         }
 
