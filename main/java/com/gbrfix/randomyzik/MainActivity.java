@@ -330,12 +330,15 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         EdgeToEdge.enable(this);
         setContentView(R.layout.main_activity);
 
-        View mainView = findViewById(R.id.mainView);
         RecyclerView listView = findViewById(R.id.playlist);
-        View navBack = findViewById(R.id.navBack);
 
         // Edge to edge compatibility
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // Android 11+
+            View mainView = findViewById(R.id.mainView);
+            View navBack = findViewById(R.id.navBack);
+            View rewBtn = findViewById(R.id.rew);
+            View modeBtn = findViewById(R.id.mode);
+
             // Hide and show system bar
             Window window = getWindow();
             WindowInsetsControllerCompat windowInsetsController =
@@ -345,18 +348,28 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             );
 
-            // Handle insets
+            // Handle insets to avoid hidden buttons
             ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
                 Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
 
                 // Playlist
-                listView.setPadding(0, systemBars.top, 0, 0);
+                listView.setPadding(systemBars.left, systemBars.top, 0, 0);
 
                 // Floating navigation button
                 ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
                 navParams.topMargin = systemBars.top + 24;
-                navParams.rightMargin = 24;
+                navParams.rightMargin = systemBars.right + 24;
                 navBack.setLayoutParams(navParams);
+
+                // Rewind button
+                ConstraintLayout.LayoutParams rewParams = (ConstraintLayout.LayoutParams) rewBtn.getLayoutParams();
+                rewParams.leftMargin = systemBars.left;
+                rewBtn.setLayoutParams(rewParams);
+
+                // Mode button
+                ConstraintLayout.LayoutParams modeParams = (ConstraintLayout.LayoutParams) modeBtn.getLayoutParams();
+                modeParams.rightMargin = systemBars.right;
+                modeBtn.setLayoutParams(modeParams);
 
                 return WindowInsetsCompat.CONSUMED;
             });
