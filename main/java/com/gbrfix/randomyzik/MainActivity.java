@@ -18,7 +18,6 @@ import android.os.Build;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatToggleButton;
-import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -33,11 +32,6 @@ import android.support.v4.media.session.MediaSessionCompat;
 import android.support.v4.media.session.PlaybackStateCompat;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.preference.PreferenceManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -46,8 +40,6 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
-import android.view.View;
-import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -330,10 +322,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         EdgeToEdge.enable(this);
         setContentView(R.layout.main_activity);
 
-        RecyclerView listView = findViewById(R.id.playlist);
-
         // Edge to edge compatibility
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // Android 11+
+        // DEPRACATED associated file: values/integers.xml
+        /*if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // Android 11+
             View mainView = findViewById(R.id.mainView);
             View navBack = findViewById(R.id.navBack);
             View rewBtn = findViewById(R.id.rew);
@@ -357,8 +348,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
                 // Floating navigation button
                 ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
-                navParams.topMargin = systemBars.top + 24;
-                navParams.rightMargin = systemBars.right + 24;
+                int marginTop = navParams.topMargin;
+                int marginRight = navParams.rightMargin;
+                navParams.topMargin = systemBars.top;
+                navParams.rightMargin = systemBars.right;
                 navBack.setLayoutParams(navParams);
 
                 // Rewind button
@@ -373,9 +366,10 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
 
                 return WindowInsetsCompat.CONSUMED;
             });
-        }
+        }*/
 
         // Cursor adapter pour la listeView
+        RecyclerView listView = findViewById(R.id.playlist);
         TrackCursorAdapter adapter = new TrackCursorAdapter(this, currentTrack);
         adapter.getRootItems();
         listView.setLayoutManager(new LinearLayoutManager(this));
