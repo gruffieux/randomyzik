@@ -2,9 +2,11 @@ package com.gbrfix.randomyzik;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.view.Window;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.ActionBar;
@@ -30,6 +32,11 @@ public class SettingsActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.settings_activity);
 
+        // Transparent system bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Window window = getWindow();
+            window.setNavigationBarContrastEnforced(false);
+        }
 
         if (savedInstanceState == null) {
             getSupportFragmentManager()

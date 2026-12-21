@@ -40,6 +40,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
+import android.view.Window;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -322,51 +323,11 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         EdgeToEdge.enable(this);
         setContentView(R.layout.main_activity);
 
-        // Edge to edge compatibility
-        // DEPRACATED associated file: values/integers.xml
-        /*if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) { // Android 11+
-            View mainView = findViewById(R.id.mainView);
-            View navBack = findViewById(R.id.navBack);
-            View rewBtn = findViewById(R.id.rew);
-            View modeBtn = findViewById(R.id.mode);
-
-            // Hide and show system bar
+        // Transparent system bar
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             Window window = getWindow();
-            WindowInsetsControllerCompat windowInsetsController =
-                    WindowCompat.getInsetsController(window, window.getDecorView());
-            windowInsetsController.hide(WindowInsetsCompat.Type.systemBars());
-            windowInsetsController.setSystemBarsBehavior(
-                    WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            );
-
-            // Handle insets to avoid hidden buttons
-            ViewCompat.setOnApplyWindowInsetsListener(mainView, (v, insets) -> {
-                Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-
-                // Playlist
-                listView.setPadding(systemBars.left, systemBars.top, 0, 0);
-
-                // Floating navigation button
-                ConstraintLayout.LayoutParams navParams = (ConstraintLayout.LayoutParams) navBack.getLayoutParams();
-                int marginTop = navParams.topMargin;
-                int marginRight = navParams.rightMargin;
-                navParams.topMargin = systemBars.top;
-                navParams.rightMargin = systemBars.right;
-                navBack.setLayoutParams(navParams);
-
-                // Rewind button
-                ConstraintLayout.LayoutParams rewParams = (ConstraintLayout.LayoutParams) rewBtn.getLayoutParams();
-                rewParams.leftMargin = systemBars.left;
-                rewBtn.setLayoutParams(rewParams);
-
-                // Mode button
-                ConstraintLayout.LayoutParams modeParams = (ConstraintLayout.LayoutParams) modeBtn.getLayoutParams();
-                modeParams.rightMargin = systemBars.right;
-                modeBtn.setLayoutParams(modeParams);
-
-                return WindowInsetsCompat.CONSUMED;
-            });
-        }*/
+            window.setNavigationBarContrastEnforced(false);
+        }
 
         // Cursor adapter pour la listeView
         RecyclerView listView = findViewById(R.id.playlist);
