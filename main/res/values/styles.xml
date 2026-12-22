@@ -13,7 +13,7 @@
     </style>
 
     <style name="info">
-        <item name="android:background">@color/colorPrimary</item>
+        <item name="android:textColor">@color/colorPrimary</item>
     </style>
     
 </resources>
