@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     progressBar.setMax(duration);
                     String msg = MediaProvider.getTrackCounter(current, total);
                     msg += " " + MediaProvider.getTrackLabel(title, album, artist);
-                    infoMsg(msg, getColor(R.color.colorPrimary));
+                    infoMsg(msg, getColor(R.color.colorLight));
                     if (adapter != null) {
                         adapter.setCurrentTrack(currentTrack);
                         adapter.getCurrentItems();
@@ -234,7 +234,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
             // Set controls info with current track
             if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_PAUSED) {
                 int duration, position;
-                color = getColor(R.color.colorPrimary);
+                color = getColor(R.color.colorLight);
                 MediaMetadataCompat metaData = MediaControllerCompat.getMediaController(MainActivity.this).getMetadata();
                 currentTrack.parseKeyMediaId(metaData.getString(MediaMetadata.METADATA_KEY_MEDIA_ID));
                 currentTrack.setArtist(metaData.getString(MediaMetadata.METADATA_KEY_ARTIST));
@@ -471,7 +471,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                             TextView infoMsg = findViewById(R.id.infoMsg);
                             ColorStateList colors = infoMsg.getTextColors();
                             int color = getColor(R.color.colorAccent);
-                            if (infoMsg.getText().equals("") || colors.getDefaultColor() != getColor(R.color.colorPrimary)) {
+                            if (infoMsg.getText().equals("") || colors.getDefaultColor() != getColor(R.color.colorLight)) {
                                 infoMsg(getString(R.string.info_scanning), color);
                             }
                         });

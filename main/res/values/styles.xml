@@ -9,11 +9,11 @@
     </style>
 
     <style name="track">
-        <item name="android:textColor">@color/colorWhite</item>
+        <item name="android:textColor">@color/colorLight</item>
     </style>
 
     <style name="info">
-        <item name="android:textColor">@color/colorPrimary</item>
+        <item name="android:textColor">@color/colorLight</item>
     </style>
     
 </resources>
