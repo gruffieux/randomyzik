@@ -122,9 +122,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     progressBar = findViewById(R.id.progressBar);
                     progressBar.setProgress(0);
                     progressBar.setMax(duration);
-                    String msg = MediaProvider.getTrackCounter(current, total);
-                    msg += " " + MediaProvider.getTrackLabel(title, album, artist);
-                    infoMsg(msg, getColor(R.color.colorLight));
+                    String label = MediaProvider.getTrackCounter(current, total);
+                    String msg = MediaProvider.getTrackLabel(title, album, artist);
+                    infoMsg(label + ": ", msg, getColor(R.color.colorLight));
                     if (adapter != null) {
                         adapter.setCurrentTrack(currentTrack);
                         adapter.getCurrentItems();
@@ -143,7 +143,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                         if (adapter != null) {
                             adapter.setCurrentTrack(null);
                         }
-                        infoMsg(getString(R.string.info_play_end), getColor(R.color.colorAccent));
+                        infoMsg("", getString(R.string.info_play_end), getColor(R.color.colorAccent));
                         infoNotification(0, getString(R.string.info_play_end), MainActivity.class);
                         Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
                         intent.setAction("close");
@@ -153,10 +153,11 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     break;
                 case "onError":
                     int code = extras.getInt("code");
+                    String errLabel = getString(R.string.error) + ": ";
                     String errorMsg = extras.getString("message");
-                    infoMsg(errorMsg, Color.RED);
                     switch (code) {
                         case 2:
+                            errLabel = "";
                             break;
                         case 1:
                             infoNotification(1, errorMsg, MainActivity.class);
@@ -166,6 +167,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                             intent.setAction("stop");
                             startService(intent);
                     }
+                    infoMsg(errLabel, errorMsg, Color.RED);
                     break;
             }
 
@@ -234,7 +236,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
             // Set controls info with current track
             if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_PAUSED) {
                 int duration, position;
-                color = getColor(R.color.colorLight);
                 MediaMetadataCompat metaData = MediaControllerCompat.getMediaController(MainActivity.this).getMetadata();
                 currentTrack.parseKeyMediaId(metaData.getString(MediaMetadata.METADATA_KEY_MEDIA_ID));
                 currentTrack.setArtist(metaData.getString(MediaMetadata.METADATA_KEY_ARTIST));
@@ -246,9 +247,9 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                 duration = (int) metaData.getLong(MediaMetadata.METADATA_KEY_DURATION);
                 Bundle extras = MediaControllerCompat.getMediaController(MainActivity.this).getExtras();
                 position = extras != null ? extras.getInt("position") : 0;
-                String msg = MediaProvider.getTrackCounter((int)metaData.getLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER), (int)metaData.getLong(MediaMetadata.METADATA_KEY_NUM_TRACKS));
-                msg += " " + MediaProvider.getTrackLabel(metaData.getString(MediaMetadata.METADATA_KEY_TITLE), metaData.getString(MediaMetadata.METADATA_KEY_ALBUM), metaData.getString(MediaMetadata.METADATA_KEY_ARTIST));
-                infoMsg(msg, color);
+                String label = MediaProvider.getTrackCounter((int)metaData.getLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER), (int)metaData.getLong(MediaMetadata.METADATA_KEY_NUM_TRACKS));
+                String msg = MediaProvider.getTrackLabel(metaData.getString(MediaMetadata.METADATA_KEY_TITLE), metaData.getString(MediaMetadata.METADATA_KEY_ALBUM), metaData.getString(MediaMetadata.METADATA_KEY_ARTIST));
+                infoMsg(label + ": ", msg, getColor(R.color.colorLight));
                 progressBar.setMax(duration);
                 progressBar.setProgress(position);
                 durationLabel.setText(dateFormat.format(new Date(duration)));
@@ -470,9 +471,8 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                         runOnUiThread(() -> {
                             TextView infoMsg = findViewById(R.id.infoMsg);
                             ColorStateList colors = infoMsg.getTextColors();
-                            int color = getColor(R.color.colorAccent);
                             if (infoMsg.getText().equals("") || colors.getDefaultColor() != getColor(R.color.colorLight)) {
-                                infoMsg(getString(R.string.info_scanning), color);
+                                infoMsg("", getString(R.string.info_scanning), getColor(R.color.colorAccent));
                             }
                         });
                     }
@@ -497,7 +497,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     @Override
                     public void onError(String msg) {
                         runOnUiThread(() -> {
-                            infoMsg(msg, Color.RED);
+                            infoMsg(getString(R.string.error) + ": ", msg, Color.RED);
                             playBtn.setEnabled(false);
                             rewBtn.setEnabled(false);
                             fwdBtn.setEnabled(false);
@@ -511,7 +511,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
             playBtn.setEnabled(false);
             rewBtn.setEnabled(false);
             fwdBtn.setEnabled(false);
-            infoMsg(e.getMessage(), Color.RED);
+            infoMsg(getString(R.string.error) + ": ", e.getMessage(), Color.RED);
         }
 
         setVolumeControlStream(AudioManager.STREAM_MUSIC);
@@ -535,14 +535,19 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
     public void clearTrackInfoMsg() {
         TextView infoMsg = findViewById(R.id.infoMsg);
         ColorStateList colors = infoMsg.getTextColors();
-        if (colors.getDefaultColor() == getColor(R.color.colorPrimary)) {
+        if (colors.getDefaultColor() == getColor(R.color.colorLight)) {
+            TextView infoLabel = findViewById(R.id.infoLabel);
+            infoLabel.setText("");
             infoMsg.setText("");
         }
     }
 
-    public void infoMsg(String msg, int color) {
+    public void infoMsg(String label, String msg, int color) {
+        TextView infoLabel = findViewById(R.id.infoLabel);
         TextView infoMsg = findViewById(R.id.infoMsg);
+        infoLabel.setTextColor(color);
         infoMsg.setTextColor(color);
+        infoLabel.setText(label);
         infoMsg.setText(msg);
         infoMsg.setSelected(true);
     }

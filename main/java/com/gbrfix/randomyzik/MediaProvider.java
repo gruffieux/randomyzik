@@ -176,7 +176,7 @@ public class MediaProvider {
     }
 
     public static String getTrackCounter(int current, int total) {
-        return String.format(Locale.US, "[%1$d/%2$d]", current, total);
+        return String.format(Locale.US, "%1$d/%2$d", current, total);
     }
 
     public void updateState(String flag) {
