@@ -124,7 +124,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                     progressBar.setMax(duration);
                     String label = MediaProvider.getTrackCounter(current, total);
                     String msg = MediaProvider.getTrackLabel(title, album, artist);
-                    infoMsg(label + ": ", msg, getColor(R.color.colorLight));
+                    infoMsg("[" + label + "] ", msg, getColor(R.color.colorLight));
                     if (adapter != null) {
                         adapter.setCurrentTrack(currentTrack);
                         adapter.getCurrentItems();
@@ -249,7 +249,7 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                 position = extras != null ? extras.getInt("position") : 0;
                 String label = MediaProvider.getTrackCounter((int)metaData.getLong(MediaMetadata.METADATA_KEY_TRACK_NUMBER), (int)metaData.getLong(MediaMetadata.METADATA_KEY_NUM_TRACKS));
                 String msg = MediaProvider.getTrackLabel(metaData.getString(MediaMetadata.METADATA_KEY_TITLE), metaData.getString(MediaMetadata.METADATA_KEY_ALBUM), metaData.getString(MediaMetadata.METADATA_KEY_ARTIST));
-                infoMsg(label + ": ", msg, getColor(R.color.colorLight));
+                infoMsg("[" + label + "] ", msg, getColor(R.color.colorLight));
                 progressBar.setMax(duration);
                 progressBar.setProgress(position);
                 durationLabel.setText(dateFormat.format(new Date(duration)));
