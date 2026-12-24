@@ -86,7 +86,7 @@
         app:layout_constraintHorizontal_bias="0.9" />
 
     <TextView
-        style="@style/track"
+        style="@style/info"
         android:id="@+id/position"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -110,7 +110,7 @@
         app:layout_constraintHorizontal_weight="8" />
 
     <TextView
-        style="@style/track"
+        style="@style/info"
         android:id="@+id/duration"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
