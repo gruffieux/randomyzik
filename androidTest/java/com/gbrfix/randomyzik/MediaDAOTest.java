@@ -1,6 +1,7 @@
 package com.gbrfix.randomyzik;
 
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteCursor;
 import android.provider.MediaStore;
 
@@ -8,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -27,11 +29,14 @@ public class MediaDAOTest {
     private int mediaTotalExcepted;
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        mediaTotalExcepted = context.getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[] {MediaStore.Audio.Media._ID},"is_music=1", null, null).getCount();
-        if (mediaTotalExcepted > DbService.TEST_MAX_TRACKS) {
-            mediaTotalExcepted = DbService.TEST_MAX_TRACKS;
+        try (Cursor cursor = context.getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[] {MediaStore.Audio.Media._ID},"is_music=1", null, null)) {
+            Assert.assertNotNull(cursor);
+            mediaTotalExcepted = cursor.getCount();
+            if (mediaTotalExcepted > DbService.TEST_MAX_TRACKS) {
+                mediaTotalExcepted = DbService.TEST_MAX_TRACKS;
+            }
         }
     }
 

@@ -30,7 +30,7 @@ public class AmpSessionTest {
     public final static String TEST_API_KEY = "6dc4d96e8470da10910d86747dd214f8";
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit().putString("amp_api_key", AmpSessionTest.TEST_API_KEY)

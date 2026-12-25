@@ -33,7 +33,7 @@ public class AmpPlaylistTest {
     public ActivityScenarioRule<TestActivity> rule = new ActivityScenarioRule<>(TestActivity.class);
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
         prefs.edit().putBoolean("test", true)
@@ -69,9 +69,10 @@ public class AmpPlaylistTest {
                 fail();
             }
 
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_TRACK));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_TRACK));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
@@ -99,14 +100,10 @@ public class AmpPlaylistTest {
             ampSession.localplay_stop();
 
             // Lauch activity
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(new ActivityScenario.ActivityAction<TestActivity>() {
-                @Override
-                public void perform(TestActivity activity) {
-                    activity.localplayCanPlay(id);
-                }
-            });
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.localplayCanPlay(id));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
@@ -135,9 +132,10 @@ public class AmpPlaylistTest {
         }
 
         // Lauch activity
-        ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-        scenario.onActivity(activity -> activity.localplayCannotPlay());
-        int res = scenario.getResult().getResultCode();
+        try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+            scenario.onActivity(TestActivity::localplayCannotPlay);
+            int res = scenario.getResult().getResultCode();
+        }
     }
 
     @Test
@@ -164,9 +162,10 @@ public class AmpPlaylistTest {
             ampSession.localplay_stop();
 
             // Lauch activity
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.localplayCanPause(id));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.localplayCanPause(id));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
@@ -194,9 +193,10 @@ public class AmpPlaylistTest {
             ampSession.localplay_stop();
 
             // Lauch activity
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.localplayCannotPause(id));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.localplayCannotPause(id));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
@@ -224,9 +224,10 @@ public class AmpPlaylistTest {
             ampSession.localplay_stop();
 
             // Lauch activity
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.localplayCanStop(id));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.localplayCanStop(id));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
@@ -254,9 +255,10 @@ public class AmpPlaylistTest {
             ampSession.localplay_stop();
 
             // Lauch activity
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.localplayCannotStop(id));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.localplayCannotStop(id));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 

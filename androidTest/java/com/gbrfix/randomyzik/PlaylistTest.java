@@ -30,7 +30,7 @@ public class PlaylistTest {
     public ActivityScenarioRule<TestActivity> rule = new ActivityScenarioRule<>(TestActivity.class);
     
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
         editor.putBoolean("test", true);
@@ -39,36 +39,39 @@ public class PlaylistTest {
     }
 
     @Test
-    public void playAllTracks() throws Exception {
+    public void playAllTracks() {
         try (MediaDAO dao = new MediaDAO(context, MediaDAOTest.TEST_DBNAME)) {
             dao.updateFlagAll("unread");
             SQLiteCursor cursor = dao.getUnread();
             int total = cursor.getCount();
 
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_TRACK));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_TRACK));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
     @Test
-    public void playAllAlbums() throws Exception {
+    public void playAllAlbums() {
         try (MediaDAO dao = new MediaDAO(context, MediaDAOTest.TEST_DBNAME)) {
             dao.updateFlagAll("unread");
             SQLiteCursor cursor = dao.getUnreadAlbums();
             int total = cursor.getCount();
 
-            ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-            scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_ALBUM));
-            int res = scenario.getResult().getResultCode();
+            try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+                scenario.onActivity(activity -> activity.playAllTracks(total, MediaProvider.MODE_ALBUM));
+                int res = scenario.getResult().getResultCode();
+            }
         }
     }
 
     @Test
-    public void playEndedList() throws Exception {
-        ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-        scenario.onActivity(activity -> activity.playEndedList());
-        int res = scenario.getResult().getResultCode();
+    public void playEndedList() {
+        try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+            scenario.onActivity(TestActivity::playEndedList);
+            int res = scenario.getResult().getResultCode();
+        }
     }
 
     @After

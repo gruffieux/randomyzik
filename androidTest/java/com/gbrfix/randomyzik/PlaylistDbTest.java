@@ -37,7 +37,7 @@ public class PlaylistDbTest {
     }
 
     @Before
-    public void setUp() throws Exception {
+    public void setUp() {
         context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
         editor.putBoolean("test", true);
@@ -53,9 +53,10 @@ public class PlaylistDbTest {
         editor.putString("amp_catalog", "0");
         editor.commit();
         deleteDatabases("test-amp-");
-        ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-        scenario.onActivity(activity -> activity.createAmpacheCatalogs());
-        int res = scenario.getResult().getResultCode();
+        try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+            scenario.onActivity(TestActivity::createAmpacheCatalogs);
+            int res = scenario.getResult().getResultCode();
+        }
     }
 
     @Test
@@ -63,8 +64,9 @@ public class PlaylistDbTest {
         editor.putBoolean("amp", false);
         editor.commit();
         deleteDatabases("test-"+DAOBase.DEFAULT_NAME);
-        ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class);
-        scenario.onActivity(activity -> activity.createList());
-        int res = scenario.getResult().getResultCode();
+        try (ActivityScenario<TestActivity> scenario = ActivityScenario.launchActivityForResult(TestActivity.class)) {
+            scenario.onActivity(TestActivity::createList);
+            int res = scenario.getResult().getResultCode();
+        }
     }
 }
