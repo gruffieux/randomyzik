@@ -69,7 +69,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
     public final static int NOTIFICATION_ID = 1;
     public static int TEST_DURATION = 100;
     public static int THUMBNAIL_SIZE = 300;
-    final static String NOTIFICATION_CHANNEL = "MediaPlayback channel";
+    public final static String NOTIFICATION_CHANNEL = "MediaPlayback channel";
     private MediaSessionCompat session;
     private PlaybackStateCompat.Builder stateBuilder;
     private MediaMetadataCompat.Builder metaDataBuilder;
@@ -803,10 +803,10 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                 ampSession.waitTaskComplete();
 
                 if (!progress.isStarted()) {
-                    final Media media = provider.selectTrack();
+                    Media media = provider.selectTrack();
                     SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(MediaPlaybackService.this);
                     boolean test = prefs.getBoolean("test", false);
-                    final int duration = test ? TEST_DURATION : media.getDuration() * 1000;
+                    int duration = test ? TEST_DURATION : media.getDuration() * 1000;
 
                     // Set session MediaMetadata
                     metaDataBuilder.putString(MediaMetadata.METADATA_KEY_MEDIA_ID, media.keyMediaId())
