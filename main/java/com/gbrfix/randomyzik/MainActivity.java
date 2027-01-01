@@ -3,7 +3,6 @@ package com.gbrfix.randomyzik;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -19,8 +18,6 @@ import androidx.activity.EdgeToEdge;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatToggleButton;
 import androidx.core.app.ActivityCompat;
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
 import android.os.PowerManager;
@@ -144,10 +141,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                             adapter.setCurrentTrack(null);
                         }
                         infoMsg("", getString(R.string.info_play_end), getColor(R.color.colorAccent));
-                        infoNotification(0, getString(R.string.info_play_end), MainActivity.class);
-                        Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
-                        intent.setAction("close");
-                        startService(intent);
                     }
                     reloadList();
                     break;
@@ -160,7 +153,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
                             errLabel = "";
                             break;
                         case 1:
-                            infoNotification(1, errorMsg, MainActivity.class);
                             break;
                         default:
                             Intent intent = new Intent(MainActivity.this, MediaPlaybackService.class);
@@ -556,45 +548,6 @@ public class MainActivity extends AppCompatActivity implements SharedPreferences
         infoLabel.setText(label);
         infoMsg.setText(msg);
         infoMsg.setSelected(true);
-    }
-
-    public void infoNotification(int level, String contentText, Class activityClass) {
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            return;
-        }
-
-        // Create an explicit intent for an Activity in your app
-        Intent intent = new Intent(this, activityClass);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
-
-        // Build notification
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL);
-
-        builder
-                // Add the metadata for the currently playing track
-                .setContentTitle(getString(level > 0 ? R.string.error : R.string.info))
-                .setContentText(contentText)
-
-                // Enable launching the app by clicking the notification
-                .setContentIntent(pendingIntent)
-
-                .setAutoCancel(true)
-
-                // Make the transport controls visible on the lockscreen
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-
-                // Add an app icon and set its accent color
-                // Be careful about the color
-                .setSmallIcon(level > 0 ? android.R.drawable.ic_delete : android.R.drawable.ic_dialog_info)
-
-                .setStyle(new NotificationCompat.BigTextStyle()
-                        .bigText(contentText));
-
-        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
-
-        notificationManager.notify(NOTIFICATION_ID, builder.build());
     }
 
     @Override

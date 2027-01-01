@@ -7,6 +7,7 @@ import static android.support.v4.media.session.PlaybackStateCompat.ACTION_PLAY_P
 import static android.support.v4.media.session.PlaybackStateCompat.ACTION_SKIP_TO_NEXT;
 import static android.support.v4.media.session.PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS;
 
+import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
@@ -16,9 +17,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -31,9 +32,11 @@ import android.os.PowerManager;
 import android.provider.MediaStore;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
 import android.support.v4.media.MediaBrowserCompat;
 
+import androidx.core.app.NotificationManagerCompat;
 import androidx.media.MediaBrowserServiceCompat;
 
 import android.support.v4.media.MediaDescriptionCompat;
@@ -93,15 +96,17 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
     public void onLoadChildren(@NonNull String parentId, @NonNull Result<List<MediaBrowserCompat.MediaItem>> result) {
         //  Browsing not allowed
         if (TextUtils.equals(getString(R.string.app_name)+"_EMPTY_ROOT_ID", parentId)) {
-            result.sendResult(null);
+            result.sendResult(new ArrayList<>());
             return;
         }
 
         // Assume for example that the music catalog is already loaded/cached.
         List<MediaBrowserCompat.MediaItem> mediaItems = new ArrayList<>();
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
-        String[] entries = prefs.getString("amp_catalog_entries", "").split(";");
-        String[] values = prefs.getString("amp_catalog_values", "").split(";");
+        String rawEntries = prefs.getString("amp_catalog_entries", "");
+        String rawValues = prefs.getString("amp_catalog_values", "");
+        String[] entries = rawEntries.isEmpty() ? new String[0] : rawEntries.split(";");
+        String[] values = rawEntries.isEmpty() ? new String[0] : rawValues.split(";");
 
         // Check if this is the root menu:
         if (TextUtils.equals(getString(R.string.app_name)+"_ROOT_ID", parentId)) {
@@ -125,23 +130,27 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
             // Examine the passed parentMediaId to see which submenu we're at,
             // and put the children of that menu in the mediaItems list...
             if (TextUtils.equals(getString(R.string.app_name)+"_ITEM1", parentId)) {
-                Bitmap icon = BitmapFactory.decodeResource(getResources(), R.drawable.ic_action_playlist);
+                //Bitmap icon = BitmapFactory.decodeResource(getResources(), R.drawable.ic_action_playlist);
+                Uri iconUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.drawable.ic_action_playlist);
                 MediaDescriptionCompat description = new MediaDescriptionCompat.Builder()
                         .setMediaId("MUSIC_FOLDER")
                         .setTitle(getString(R.string.auto_item1_folder))
-                        .setIconBitmap(icon)
+                        .setIconUri(iconUri)
                         .build();
                 MediaBrowserCompat.MediaItem item = new MediaBrowserCompat.MediaItem(description, FLAG_PLAYABLE);
                 mediaItems.add(item);
             } else if (TextUtils.equals(getString(R.string.app_name)+"_ITEM2", parentId)) {
-                Bitmap icon = BitmapFactory.decodeResource(getResources(), R.drawable.ic_action_playlist);
-                for (int i = 0; i < entries.length; i++) {
-                    String catName = entries[i];
-                    String catId = values[i];
+                //Bitmap icon = BitmapFactory.decodeResource(getResources(), R.drawable.ic_action_playlist);
+                Uri iconUri = Uri.parse("android.resource://" + getPackageName() + "/" + R.drawable.ic_action_playlist);
+                int count = Math.min(entries.length, values.length);
+                for (int i = 0; i < count; i++) {
+                    if (entries[i].isEmpty() || values[i].isEmpty()) {
+                        continue;
+                    }
                     MediaDescriptionCompat description = new MediaDescriptionCompat.Builder()
-                            .setMediaId("AMP_" + catId)
-                            .setTitle(catName)
-                            .setIconBitmap(icon)
+                            .setMediaId("AMP_" + values[i])
+                            .setTitle(entries[i])
+                            .setIconUri(iconUri)
                             .build();
                     MediaBrowserCompat.MediaItem item = new MediaBrowserCompat.MediaItem(description, FLAG_PLAYABLE);
                     mediaItems.add(item);
@@ -481,6 +490,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
         } else {
             saveTrack(0, 0);
             session.getController().getTransportControls().stop();
+            showNotification(getString(R.string.info), getString(R.string.info_play_end), android.R.drawable.ic_dialog_info);
         }
     }
 
@@ -494,6 +504,7 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
         args.putString("message", msg);
         session.sendSessionEvent("onError", args);
         session.getController().getTransportControls().skipToNext();
+        showNotification(getString(R.string.error), msg, android.R.drawable.ic_delete);
 
         return true;
     }
@@ -588,12 +599,13 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
                                             .setErrorMessage(PlaybackStateCompat.ERROR_CODE_AUTHENTICATION_EXPIRED, e.getMessage() + "... " + getString(R.string.auto_warning))
                                             .build());
                                     session.sendSessionEvent("onError", args);
+                                    showNotification(getString(R.string.error), e.getMessage(), android.R.drawable.ic_delete);
                                     return;
                                 }
                                 ampSession.getHandler().post(() -> {
                                     try {
                                         prepareMediaStreaming(media.getMediaId());
-                                    } catch (IOException e) {
+                                    } catch (Exception e) {
                                         Bundle args = new Bundle();
                                         args.putString("message", e.getMessage());
                                         session.sendSessionEvent("onError", args);
@@ -1023,6 +1035,45 @@ public class MediaPlaybackService extends MediaBrowserServiceCompat implements M
         } else {
             startForeground(NOTIFICATION_ID, builder.build());
         }
+    }
+
+    private void showNotification(String title, String msg, int icon) {
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+
+        // Create an explicit intent for an Activity in your app
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        PendingIntent pendingIntent = PendingIntent.getActivity(MediaPlaybackService.this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+
+        // Build notification
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL);
+
+        builder
+                // Add the metadata for the currently playing track
+                .setContentTitle(title)
+                .setContentText(msg)
+
+                // Enable launching the app by clicking the notification
+                .setContentIntent(pendingIntent)
+
+                .setAutoCancel(true)
+
+                // Make the transport controls visible on the lockscreen
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+
+                // Add an app icon and set its accent color
+                // Be careful about the color
+                .setSmallIcon(icon)
+
+                .setStyle(new NotificationCompat.BigTextStyle()
+                        .bigText(msg));
+
+        NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+
+        notificationManager.notify(3, builder.build());
     }
 
     private class BecomingNoisyReceiver extends BroadcastReceiver {
